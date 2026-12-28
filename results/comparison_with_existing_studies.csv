@@ -1,0 +1,6 @@
+Study,Source,Sample,Compares experience,Real review or pull request records
+arXiv 2605.24521 (2026),survey,"162 people, 54 of them professionals",yes,no
+Sonar State of Code (2026),survey,"1,149 developers",partly,no
+arXiv 2606.22721 (2026),GitHub,400 repeat reviewers,only past AI reviews,yes
+arXiv 2602.23905 (2026),GitHub,"1,719 authors, 22,953 pull requests",authors only,yes
+This study,surveys and GitHub,"15,425 + 8,830 developers; 13,558 reviewers",yes,yes

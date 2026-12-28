@@ -1,0 +1,58 @@
+# Checking Differently: Developer Experience and the Verification of AI-Generated Code
+
+Code and results for the paper by Ayesha Kalsoom, Arooj Fatima and Isma Ul Hassan (National University of Computer and Emerging Sciences, Islamabad).
+
+![Study design](figures/fig1_architecture.png)
+
+## Questions
+
+| Lens | Question | Data |
+|---|---|---|
+| **Report** (RQ1) | How do reported difficulties change with experience? | Stack Overflow Developer Survey 2025, 15,425 professional developers |
+| **Say** (RQ2) | How do reported checking habits change with experience? | Stack Overflow Developer Survey 2026, 8,830 professional developers |
+| **Do** (RQ3) | Do reviewers with older accounts check agent-written pull requests more closely? | GitHub (AIDev v5), 107,563 reviewer and pull request pairs |
+| **Write** (RQ4) | Do they mention tests or security more often? | GitHub (AIDev v5), 48,793 reviews with written text |
+
+## Main result
+
+Developers with more experience say more often that they inspect tests or security. In the GitHub reviews, no clear increase was visible, with account age or with three other measures of experience.
+
+![All versions of the analysis](figures/fig5_robustness.png)
+
+The surveys and GitHub cover different people, and account age is only an indirect measure of experience. The results are associations and do not show cause.
+
+## Run it
+
+**In Google Colab:** open [the notebook](https://colab.research.google.com/github/ayesha114/checking-differently/blob/main/Checking_Differently.ipynb) and choose Runtime > Run all. It downloads the data (about 3.0 GB in fixed versions) and recreates every table and Figures 2 to 5.
+
+**On your computer:**
+
+```
+pip install -r requirements.txt jupyter
+jupyter execute Checking_Differently.ipynb     # full analysis
+python figures.py                              # only the figures, from results/
+```
+
+## Files
+
+| Path | Content |
+|---|---|
+| `Checking_Differently.ipynb` | Full analysis, including the RQ4 plan and the plan for the extra checks |
+| `figures.py` | Draws Figures 2 to 5 from the saved tables |
+| `results/` | All result tables |
+| `figures/` | Figures of the paper |
+| `keyword_check/labels.csv` | Labels for the check of the RQ4 keywords |
+
+## Status of the analyses
+
+- RQ1 to RQ3 are exploratory.
+- RQ4 was planned in writing before its result was seen, but the plan was not registered publicly.
+- The extra checks (other measures of experience, more similar survey groups, direct comparison) were added after the main results were known and are exploratory.
+- The plan was that two authors would label all 200 reviews of the keyword check separately. Instead, an AI model (Claude) labelled all 200, and two authors jointly labelled 50 of them. One or both authors had seen the AI labels before. The review texts are not included here; the notebook recreates them in `results/labels_blank.csv` with the same ids.
+
+## Data sources
+
+- [Stack Overflow Developer Surveys](https://survey.stackoverflow.co/), Open Database License
+- [AIDev](https://huggingface.co/datasets/hao-li/AIDev), revision `bca8e3b6`
+
+The raw data are not copied into this repository. Generative AI (Claude, Anthropic) helped to write the code.

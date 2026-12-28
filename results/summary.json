@@ -1,0 +1,69 @@
+{
+  "rq1_n": 15425,
+  "account_date_error_days": {
+    "median": 0.00021453643286669695,
+    "p99": 0.01414219818987172,
+    "share_over_30_days": 7.465472191116088e-05
+  },
+  "rq1_to_rq3_status": "exploratory",
+  "rq4_status": "planned in writing before the result was seen, not publicly registered",
+  "rq4_sample": {
+    "pairs": 48793,
+    "reviewers": 9561,
+    "mention_any": 10639,
+    "mention_tests": 10230,
+    "mention_security": 1010
+  },
+  "tenure": {
+    "n": 7930,
+    "spearman": 0.5816316190949653
+  },
+  "extra": {
+    "followers_known": 0.5550591273338389,
+    "maintainer": 0.6152931773000225,
+    "reviewers_followers": 4507
+  },
+  "rq2_n": 8830,
+  "rq3_pairs": 107563,
+  "rq3_reviewers": 13558,
+  "rq3_repositories": 8544,
+  "rq2_primary": {
+    "outcome": "n_checks",
+    "n": 8830,
+    "b": -0.052391542224814604,
+    "low": -0.07683534019869148,
+    "high": -0.027947744250937726,
+    "p": 2.6587595009339388e-05,
+    "odds_ratio": NaN,
+    "or_low": NaN,
+    "or_high": NaN,
+    "logit_converged": NaN,
+    "p_holm": NaN
+  },
+  "rq3_primary": {
+    "outcome": "silent_approval",
+    "n": 107563,
+    "n_in_shared_repos": 104415,
+    "reviewers": 13558,
+    "repositories": 8544,
+    "base_rate": 0.49107964634679213,
+    "b": 0.00597618256933157,
+    "low": -0.007097505411413027,
+    "high": 0.01904987055007617,
+    "p": 0.3702478666783977,
+    "p_holm": NaN
+  },
+  "rq4_primary": {
+    "outcome": "m_any",
+    "n": 48793,
+    "n_in_shared_repos": 46209,
+    "reviewers": 9561,
+    "repositories": 6001,
+    "base_rate": 0.2180435718238272,
+    "b": -0.01310559292760527,
+    "low": -0.028479536786057413,
+    "high": 0.0022683509308468724,
+    "p": 0.09475054225248407,
+    "p_holm": NaN
+  }
+}

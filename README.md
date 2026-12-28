@@ -17,7 +17,7 @@ Code and results for the paper by Ayesha Kalsoom, Arooj Fatima and Isma Ul Hassa
 
 Developers with more experience say more often that they inspect tests or security. In the GitHub reviews, no clear increase was visible, with account age or with three other measures of experience.
 
-![All versions of the analysis](figures/fig5_robustness.png)
+![All versions of the analysis](figures/fig4_robustness.png)
 
 The surveys and GitHub cover different people, and account age is only an indirect measure of experience. The results are associations and do not show cause.
 
@@ -40,7 +40,7 @@ python figures.py                              # only the figures, from results/
 | `Checking_Differently.ipynb` | Full analysis, including the RQ4 plan and the plan for the extra checks |
 | `figures.py` | Draws Figures 2 to 5 from the saved tables |
 | `results/` | All result tables |
-| `figures/` | Figures of the paper |
+| `figures/` | Figures of the paper (PDF and PNG) |
 | `keyword_check/labels.csv` | Labels for the check of the RQ4 keywords |
 
 ## Status of the analyses

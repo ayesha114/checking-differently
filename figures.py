@@ -1,141 +1,146 @@
 """Draw Figures 2 to 5 of the paper from the tables in results/.
 Run after the notebook:  python figures.py
 """
+import os
 import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.patches import Patch
 OUT, FIG = "results", "figures"        # tables in, figures out
 
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5,
-                     "axes.spines.top": False, "axes.spines.right": False, "axes.titlelocation": "left",
-                     "legend.frameon": False, "savefig.dpi": 400, "savefig.bbox": "tight"})
+plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9.5,
+                     "xtick.labelsize": 8.5, "ytick.labelsize": 9, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.titlelocation": "left", "axes.linewidth": .7, "legend.frameon": False, "legend.fontsize": 8.5,
+                     "hatch.linewidth": .6, "pdf.fonttype": 42, "savefig.dpi": 300, "savefig.bbox": "tight", "savefig.pad_inches": .03})
+os.makedirs(FIG, exist_ok=True)
 read = lambda name: pd.read_csv(f"{OUT}/{name}.csv")
-LENS = {"Report": "#0072B2", "Say": "#B34D00", "Do": "#007A55", "Write": "#5B4A8A"}       # one colour for each lens
-GREY = "#6B6B6B"
+def save_figure(fig, name):
+    for ext in ("pdf", "png"): fig.savefig(f"{FIG}/{name}.{ext}")          # PDF for the paper, PNG for the screen
+    plt.show()
+LENS = {"Report": "#1F4E79", "Say": "#A8480F", "Do": "#1B6B50", "Write": "#574487"}       # one colour for each lens
 LABEL = {"hard_to_understand": "Hard to understand", "longer_debugging": "Longer debugging", "almost_right": "Almost right, but not quite",
          "less_confident": "Less confident", "run_locally": "Run it locally", "compare_codebase": "Compare with codebase",
          "inspect_tests": "Inspect tests or security", "read_docs": "Read official docs", "search_so": "Search Stack Overflow",
          "ask_coworker": "Ask a coworker", "use_as_is": "Use as-is", "silent_approval": "Approve without comment",
          "changes_requested": "Request changes", "inline_comment": "Leave an inline comment", "m_any": "Mention tests or security",
          "m_tests": "Mention tests", "m_security": "Mention security"}
-num = lambda v, d=1: f"{v:.{d}f}".replace("-", "\u2212")
+num = lambda v: f"{v:.2f}".replace("-", "\u2212")
+tint = lambda color, a: tuple(1 - a * (1 - c) for c in plt.matplotlib.colors.to_rgb(color))          # lighter shade on white
+clear = lambda m: not (m.low <= 0 <= m.high)
 models = pd.concat([read(f"rq{i}_models") for i in (1, 2, 3, 4)]).set_index("outcome")
 
-def curve(ax, z, color, marker, ls="-"):
-    """Share by experience group with a 95% band."""
-    x = np.arange(len(z))
-    ax.fill_between(x, 100 * z.low, 100 * z.high, color=color, alpha=.18, lw=0)
-    ax.plot(x, 100 * z["mean"], color=color, marker=marker, ls=ls, ms=4, lw=1.5)
-    ax.set_xticks(x, z.band); ax.margins(x=.08)
-
 # ---------------------------------------------------------------- Figure 2
-# Shows: one small panel for each outcome, share by experience group with 95% bands. Colour marks a clear adjusted change, grey none.
+# Shows: heatmap of the share for every outcome (rows) and experience group (columns), one block for each lens.
 # Methods:
-# 1. Surveys: one row per respondent. GitHub: every reviewer counts once.
-# 2. Shares are unadjusted; bands are 95% confidence intervals of the mean.
-# 3. Marker and colour come from the adjusted models (Figure 3): up, down, or an interval that includes zero.
-rows = [("Report", "rq1_bands", ["longer_debugging", "less_confident", "hard_to_understand", "almost_right"], 100),
-        ("Say", "rq2_bands", ["inspect_tests", "read_docs", "run_locally", "compare_codebase"], 100),
-        ("Say", "rq2_bands", ["search_so", "ask_coworker", "use_as_is"], 30),
-        ("Do", "rq3_bands", ["silent_approval", "changes_requested", "inline_comment"], 60)]
-fig, axes = plt.subplots(4, 4, figsize=(7.2, 7.6), layout="constrained")
-fig.get_layout_engine().set(hspace=.06, wspace=.07)
-for r, (lens, table, outcomes, top) in enumerate(rows):
-    t = read(table)
-    for c, ax in enumerate(axes[r]):
-        if c >= len(outcomes): ax.axis("off"); continue
-        y = outcomes[c]; z = t[t.outcome == y]; m = models.loc[y]
-        clear = not (m.low <= 0 <= m.high)
-        curve(ax, z, LENS[lens] if clear else GREY, ("^" if m.b > 0 else "v") if clear else "o", "-" if clear else "--")
-        ax.set_title(LABEL[y]); ax.set_ylim(0, top)
-        ax.set_yticks(np.linspace(0, top, 5 if top == 100 else 4))
-        if c: ax.tick_params(labelleft=False)
-        else: ax.set_ylabel(f"{lens}: share (%)", color=LENS[lens], fontweight="bold")
-        for i in (0, len(z) - 1):                                                          # first and last value
-            v = 100 * z["mean"].iloc[i]; up = 100 * z.high.iloc[i] + .03 * top
-            ax.text(i, up, f"{v:.0f}", ha="center", va="bottom", fontsize=7.5)
-        ax.set_xticks(range(len(z)), z.band.str.replace("under ", "<"), fontsize=6.8)
-        ax.set_xlabel("Account age (years)" if lens == "Do" else "Years of work", fontsize=7.5)
-key = [plt.Line2D([], [], color="black", marker="^", ms=4, lw=1.5, label="Rises with experience"),
-       plt.Line2D([], [], color="black", marker="v", ms=4, lw=1.5, label="Falls with experience"),
-       plt.Line2D([], [], color=GREY, marker="o", ms=4, lw=1.5, ls="--", label="No clear change")]
-axes[2, 3].legend(handles=key, loc="center", title="Adjusted result", fontsize=7.5, title_fontsize=8, alignment="left")
-fig.savefig(f"{FIG}/fig2_shares_by_experience.png"); plt.show()
-
-def forest(ax, groups, digits=2):
-    """Estimates with 95% intervals; filled marker = interval excludes zero."""
-    y = 0; ticks, names = [], []
-    for head, color, marker, items in groups:
-        n = len(items); ax.axhspan(y - .5, y + n + .5, color=color, alpha=.07, lw=0)
-        ax.axhspan(y - .5, y + .5, color="white", lw=0, zorder=2); ax.axhspan(y - .5, y + .5, color=color, alpha=.16, lw=0, zorder=2.1)
-        ax.text(.012, y, head, transform=ax.get_yaxis_transform(), color=color, zorder=3, fontweight="bold", va="center", fontsize=8.5)
-        for name, b, lo, hi in items:
-            y += 1; clear = not (lo <= 0 <= hi)
-            ax.plot([lo, hi], [y, y], color=color, lw=1.6, solid_capstyle="butt")
-            ax.plot(b, y, marker=marker, color=color, mfc=color if clear else "white", mew=1.3, ms=5.5)
-            ax.text(1.02, y, f"{num(b, digits)}  ({num(lo, digits)} to {num(hi, digits)})", transform=ax.get_yaxis_transform(), va="center", fontsize=7.5,
-                    fontweight="bold" if clear else "normal")
-            ticks.append(y); names.append(name)
-        y += 1.25
-    ax.axvline(0, color="black", lw=.8, zorder=1)
-    ax.set_yticks(ticks, names); ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False)
-    ax.set_ylim(y - .6, -.7); ax.text(1.02, 0, "Change (95% CI)", transform=ax.get_yaxis_transform(), va="center", fontsize=7.5)
-    ax.grid(axis="x", color="#D9D9D9", lw=.6); ax.set_axisbelow(True)
-    ax.legend(handles=[plt.Line2D([], [], color="black", marker="o", ms=5, lw=1.6, label="Interval excludes zero"),
-                       plt.Line2D([], [], color="black", marker="o", mfc="white", ms=5, lw=1.6, label="Interval includes zero")],
-              loc="upper center", bbox_to_anchor=(.5, -.09), ncols=2, fontsize=7.5)
-
-row = lambda name, m: (name, 100 * m.b, 100 * m.low, 100 * m.high)
+# 1. Surveys: one row per respondent. GitHub: every reviewer counts once in each group.
+# 2. Shares are unadjusted and printed in the cells. All blocks use one colour scale.
+# 3. The last column gives the direction of the adjusted change (Figure 5) where its 95% interval excludes zero.
+blocks = [("Report", "Report: difficulties (2025 survey), by years of work", "rq1_bands", ["almost_right", "hard_to_understand", "longer_debugging", "less_confident"]),
+          ("Say", "Say: checking habits (2026 survey), by years of work", "rq2_bands", ["inspect_tests", "run_locally", "compare_codebase", "use_as_is", "ask_coworker", "search_so", "read_docs"]),
+          ("Do", "Do: review actions (GitHub), by account age in years", "rq3_bands", ["silent_approval", "changes_requested", "inline_comment"]),
+          ("Write", "Write: review text (GitHub), by account age in years", "rq4_bands", ["m_any", "m_tests", "m_security"])]
+cmap = LinearSegmentedColormap.from_list("share", ["#F7FAFC", "#C9DCEA", "#7FAECF", "#2F6FA3", "#0B3A63"])
+fig, axes = plt.subplots(4, 1, figsize=(5.2, 6.9), height_ratios=[len(b[3]) for b in blocks], layout="constrained")
+fig.get_layout_engine().set(hspace=.02)
+for ax, (lens, head, table, outcomes) in zip(axes, blocks):
+    t = read(table); bands = list(dict.fromkeys(t.band)); k = len(bands)
+    v = np.array([[100 * t[(t.band == b) & (t.outcome == y)]["mean"].iloc[0] for b in bands] for y in outcomes])
+    n = [t[(t.band == b) & (t.outcome == outcomes[0])].n.iloc[0] for b in bands]
+    mesh = ax.pcolormesh(np.linspace(0, 5, k + 1), np.arange(len(outcomes) + 1), v, cmap=cmap, vmin=0, vmax=85, edgecolors="white", linewidth=1.5)
+    mid = (np.arange(k) + .5) * 5 / k
+    for i, y in enumerate(outcomes):
+        for j in range(k):
+            ax.text(mid[j], i + .5, f"{v[i, j]:.0f}", ha="center", va="center", color="white" if v[i, j] > 50 else "black")
+        m = models.loc[y]; word = ("rises" if m.b > 0 else "falls") if clear(m) else "no clear change"
+        ax.text(5.12, i + .5, word, va="center", color="black" if clear(m) else "#6B6B6B", fontweight="bold" if clear(m) else "normal", fontsize=8.5)
+    if lens == "Report": ax.text(5.12, -.42, "Adjusted\nresult", va="center", fontsize=8)
+    ax.set_yticks(np.arange(len(outcomes)) + .5, [LABEL[y] for y in outcomes]); ax.invert_yaxis()
+    ax.xaxis.tick_top(); ax.set_xticks(mid, [f"{b}\n(n = {c:,})" for b, c in zip(bands, n)], fontsize=8)
+    ax.tick_params(length=0); ax.spines[:].set_visible(False)
+    ax.set_title(head, color=LENS[lens], fontweight="bold", x=-.0, pad=5)
+bar = fig.colorbar(mesh, ax=axes, orientation="horizontal", shrink=.6, aspect=40, pad=.015); bar.set_label("Share (%)"); bar.outline.set_visible(False)
+save_figure(fig, "fig2_shares_by_experience")
 
 # ---------------------------------------------------------------- Figure 3
-# Shows: adjusted change in every outcome for one doubling of experience, grouped by lens, with 95% intervals.
+# Shows: bar charts of tests and security in both sources: share who say they inspect them, and share of reviews that mention them.
 # Methods:
-# 1. Surveys: linear models with controls and HC3 standard errors.
-# 2. GitHub: linear probability models with repository fixed effects, errors clustered by reviewer and repository.
-# 3. Filled markers: the 95% interval excludes zero. Outcomes are sorted by size within each lens.
-groups = []
-for lens, table, head in [("Report", "rq1_models", "Report: difficulties, 2025 survey"), ("Say", "rq2_models", "Say: checking habits, 2026 survey"),
-                          ("Do", "rq3_models", "Do: review actions, GitHub"), ("Write", "rq4_models", "Write: review text, GitHub")]:
-    t = read(table); t = t[~t.outcome.isin(["n_difficulties", "n_checks"])]
-    if lens in ("Report", "Say"): t = t.sort_values("b", ascending=False)
-    groups.append((head, LENS[lens], dict(Report="o", Say="s", Do="D", Write="^")[lens], [row(LABEL[m.outcome], m) for m in t.itertuples()]))
-fig, ax = plt.subplots(figsize=(4.4, 5.6))
-forest(ax, groups); ax.set_xlim(-9.2, 4.6); ax.set_xlabel("Change in percentage points per doubling of experience")
-fig.savefig(f"{FIG}/fig3_adjusted_change.png"); plt.show()
+# 1. Left: survey respondents. Right: written reviews; every reviewer counts once in each group.
+# 2. Shares are unadjusted; error bars are 95% confidence intervals.
+say, wr = read("rq2_bands"), read("rq4_bands")
+err = lambda z: [100 * (z["mean"] - z.low), 100 * (z.high - z["mean"])]
+kw = dict(error_kw=dict(lw=.9, capsize=2.5, capthick=.9, ecolor="black"), edgecolor="black", linewidth=.5)
+fig, axes = plt.subplots(1, 2, figsize=(6, 2.9), sharey=True, layout="constrained", width_ratios=[1, 1.25])
+z = say[say.outcome == "inspect_tests"]; x = np.arange(len(z))
+axes[0].bar(x, 100 * z["mean"], .68, yerr=err(z), color=tint(LENS["Say"], .75), **kw)
+for i, r in enumerate(z.itertuples()): axes[0].text(i, 100 * r.high + 1.5, f"{100 * r.mean:.0f}", ha="center")
+axes[0].set_xticks(x, z.band); axes[0].set(title="(a) Say: inspect tests or security", xlabel="Years of professional work", ylabel="Share (%)")
+for i, (y, name, a, h) in enumerate([("m_any", "Tests or security", .85, None), ("m_tests", "Tests", .45, None), ("m_security", "Security", .15, "////")]):
+    z = wr[wr.outcome == y]; x = np.arange(len(z)) + .27 * (i - 1)
+    axes[1].bar(x, 100 * z["mean"], .27, yerr=err(z), color=tint(LENS["Write"], a), hatch=h, label=name, **kw)
+    for p, r in zip(x, z.itertuples()): axes[1].text(p, 100 * r.high + 1.5, f"{100 * r.mean:.0f}", ha="center", fontsize=8)
+axes[1].set_xticks(np.arange(len(z)), z.band); axes[1].set(title="(b) Write: mention them in a review", xlabel="Age of GitHub account (years)")
+axes[1].legend(loc="upper right", frameon=True, facecolor="white", edgecolor="none", framealpha=1); axes[0].set_ylim(0, 70)
+for ax in axes: ax.yaxis.grid(True, color="#DDDDDD", lw=.5); ax.set_axisbelow(True); ax.tick_params(axis="x", length=0)
+save_figure(fig, "fig3_say_and_write")
 
 # ---------------------------------------------------------------- Figure 4
-# Shows: tests and security in both sources on one scale: what developers say (survey) and what reviewers write (GitHub).
-# Methods:
-# 1. Left: share of survey respondents who say they inspect tests or security.
-# 2. Right: share of written reviews that mention tests or security; every reviewer counts once.
-# 3. Shares are unadjusted; bands are 95% confidence intervals.
-fig, axes = plt.subplots(1, 2, figsize=(6.4, 3.1), sharey=True, layout="constrained")
-say, wr = read("rq2_bands"), read("rq4_bands")
-z = say[say.outcome == "inspect_tests"]; curve(axes[0], z, LENS["Say"], "s")
-for i in range(len(z)): axes[0].text(i, 100 * z.high.iloc[i] + 1.5, f"{100 * z['mean'].iloc[i]:.0f}%", ha="center")
-axes[0].set(title="a  Say: inspect tests or security (survey)", xlabel="Years of professional work", ylabel="Share (%)")
-axes[0].set_xticks(range(len(z)), [f"{b}\nn = {n:,}" for b, n in zip(z.band, z.n)], fontsize=7)
-for y, mk, ls, name in [("m_any", "^", "-", "Tests or security"), ("m_security", "v", ":", "Security")]:
-    z = wr[wr.outcome == y]; curve(axes[1], z, LENS["Write"], mk, ls)
-    for i in range(len(z)): axes[1].text(i, 100 * z.high.iloc[i] + 1.5, f"{100 * z['mean'].iloc[i]:.0f}%", ha="center")
-    axes[1].text(1.5, 100 * z.high.max() + 6, name, ha="center", color=LENS["Write"], fontweight="bold")
-axes[1].set(title="b  Write: mention it in a review (GitHub)", xlabel="Age of GitHub account (years)")
-axes[1].set_xticks(range(len(z)), [f"{b}\nn = {n:,}" for b, n in zip(z.band, z.n)], fontsize=7)
-axes[0].set_ylim(0, 70)
-fig.savefig(f"{FIG}/fig4_say_and_write.png"); plt.show()
-
-# ---------------------------------------------------------------- Figure 5
-# Shows: change in attention to tests and security with experience in all survey versions and all GitHub versions of the analysis.
+# Shows: ridge plot of the uncertainty around the change in attention to tests and security, for all versions of the analysis.
 # Methods:
 # 1. Survey rows: the RQ2 model in all respondents and in four other versions (another measure or a more similar group).
 # 2. GitHub rows: the RQ4 model, its five sensitivity checks, and three other measures of reviewer experience.
-# 3. Filled markers: the 95% interval excludes zero. The extra checks are exploratory.
+# 3. Each curve is the normal approximation to the estimate and its standard error, scaled to the same height.
+# 4. The dark area is the 95% confidence interval; the white line is the estimate.
 s, w, e = read("extra_survey"), read("rq4_sensitivity"), read("extra_github")
 S = ["All respondents", "Stack Overflow users", "Same people, by years on Stack Overflow", "Review code weekly", "Review code, use public GitHub"]
 W = ["Main result (account age)", "Pull requests from human accounts", "At most 20 pull requests each", "Every reviewer weighted equally", "Adjusted for text length", "Reviews without text included"]
+E = ["Followers", "Maintainer (compared with others)", "Earlier reviews of agent code"]
 e = e[(e.outcome0 == "mention") & (e.measure != "Account age")]
 assert len(s) == len(S) and len(w) == len(W) and list(e.measure) == ["Followers", "Maintainer", "Earlier agent reviews"]
-groups = [("Say: inspect tests or security (survey)", LENS["Say"], "s", [row(n, m) for n, m in zip(S, s.itertuples())]),
-          ("Write: mention tests or security (GitHub)", LENS["Write"], "^", [row(n, m) for n, m in zip(W, w.itertuples())]),
-          ("Write: other measures of experience", LENS["Write"], "D", [row(n, m) for n, m in zip(["Followers", "Maintainer (compared with others)", "Earlier reviews of agent code"], e.itertuples())])]
-fig, ax = plt.subplots(figsize=(3.9, 4.9))
-forest(ax, groups); ax.set_xlim(-5, 7.5); ax.set_xlabel("Change in percentage points per doubling")
-fig.savefig(f"{FIG}/fig5_robustness.png"); plt.show()
+fig, ax = plt.subplots(figsize=(4.1, 5.3)); y = 0; grid = np.linspace(-6, 8.5, 1500); right = ax.get_yaxis_transform()
+for head, color, names, t in [("Say: inspect tests or security (survey)", LENS["Say"], S, s), ("Write: mention tests or security (GitHub)", LENS["Write"], W, w),
+                              ("Write: other measures of experience (GitHub)", LENS["Write"], E, e)]:
+    ax.text(-.66, y + .1, head, transform=right, color=color, fontweight="bold", fontsize=9.5)
+    if y == 0: ax.text(1.03, y + .1, "Change (95% CI)", transform=right, fontsize=8.5)
+    for name, m in zip(names, t.itertuples()):
+        y += 1; b, se = 100 * m.b, 100 * (m.high - m.low) / (2 * 1.96)
+        d = .82 * np.exp(-.5 * ((grid - b) / se) ** 2); inside = np.abs(grid - b) <= 1.96 * se
+        near = d > .004
+        ax.fill_between(grid[near], y, y - d[near], color=tint(color, .25), lw=0, zorder=y)
+        ax.fill_between(grid[inside], y, y - d[inside], color=tint(color, .8), lw=0, zorder=y)
+        ax.plot(grid[near], y - d[near], color=color, lw=.8, zorder=y)
+        ax.plot([b, b], [y, y - .82], color="white", lw=1.2, zorder=y)
+        ax.plot([-6, 8.5], [y, y], color="#BBBBBB", lw=.5, zorder=0)
+        ax.text(-.02, y - .22, name, transform=right, ha="right", va="center")
+        ax.text(1.03, y - .22, f"{num(b)} ({num(100 * m.low)} to {num(100 * m.high)})", transform=right, va="center", fontsize=8.5, fontweight="bold" if clear(m) else "normal")
+    ax.plot([0, 0], [y, y - len(names) + .1], color="black", lw=.9, ls=(0, (4, 2)), zorder=99)
+    y += 1.15
+ax.set(xlim=(-6, 8.5), ylim=(y - 1, -.3), yticks=[], xlabel="Change in percentage points per doubling"); ax.spines["left"].set_visible(False)
+ax.set_xticks(range(-6, 9, 2), [str(v).replace("-", "\u2212") for v in range(-6, 9, 2)])
+ax.legend(handles=[Patch(color="#555555", label="95% confidence interval"), Patch(color="#CFCFCF", label="Outside the interval")], loc="upper center", bbox_to_anchor=(.35, -.1), ncols=2)
+save_figure(fig, "fig4_robustness")
+
+# ---------------------------------------------------------------- Figure 5
+# Shows: diverging bars of the adjusted change in every outcome for one doubling of experience, grouped by lens.
+# Methods:
+# 1. Surveys: linear models with controls and HC3 standard errors.
+# 2. GitHub: linear probability models with repository fixed effects, errors clustered by reviewer and repository.
+# 3. Error bars are 95% confidence intervals; hatched pale bars have an interval that includes zero.
+fig, ax = plt.subplots(figsize=(4.2, 5.2)); y = 0; right = ax.get_yaxis_transform(); ticks, names = [], []
+for lens, table, head in [("Report", "rq1_models", "Report: difficulties (2025 survey)"), ("Say", "rq2_models", "Say: checking habits (2026 survey)"),
+                          ("Do", "rq3_models", "Do: review actions (GitHub)"), ("Write", "rq4_models", "Write: review text (GitHub)")]:
+    t = read(table); t = t[~t.outcome.isin(["n_difficulties", "n_checks"])]
+    if lens in ("Report", "Say"): t = t.sort_values("b", ascending=False)
+    ax.text(-.5, y, head, transform=right, color=LENS[lens], fontweight="bold", va="center", fontsize=9.5, bbox=dict(facecolor="white", edgecolor="none", pad=1))
+    if y == 0: ax.text(1.03, y, "Change (95% CI)", transform=right, va="center", fontsize=8.5)
+    for m in t.itertuples():
+        y += 1; c = clear(m)
+        ax.barh(y, 100 * m.b, .66, color=tint(LENS[lens], .8 if c else .15), hatch=None if c else "////", edgecolor=LENS[lens], linewidth=.6,
+                xerr=[[100 * (m.b - m.low)], [100 * (m.high - m.b)]], error_kw=dict(lw=.9, capsize=2.2, capthick=.9, ecolor="black"))
+        ax.text(1.03, y, f"{num(100 * m.b)} ({num(100 * m.low)} to {num(100 * m.high)})", transform=right, va="center", fontsize=8.5, fontweight="bold" if c else "normal")
+        ticks.append(y); names.append(LABEL[m.outcome])
+    y += 1.25
+ax.axvline(0, color="black", lw=.8); ax.set_yticks(ticks, names); ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False)
+ax.set(xlim=(-9.2, 4.4), ylim=(y - .6, -.6), xlabel="Change in percentage points per doubling of experience")
+ax.set_xticks(range(-8, 5, 2), [str(v).replace("-", "\u2212") for v in range(-8, 5, 2)]); ax.xaxis.grid(True, color="#DDDDDD", lw=.5); ax.set_axisbelow(True)
+ax.legend(handles=[Patch(facecolor="#6E6E6E", edgecolor="black", lw=.6, label="Interval excludes zero"), Patch(facecolor="#EEEEEE", edgecolor="black", lw=.6, hatch="////", label="Interval includes zero")],
+          loc="upper center", bbox_to_anchor=(.4, -.1), ncols=2)
+save_figure(fig, "fig5_adjusted_change")

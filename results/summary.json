@@ -23,6 +23,11 @@
     "maintainer": 0.6152931773000225,
     "reviewers_followers": 4507
   },
+  "explanation_tests": {
+    "no_earlier_bot": 0.4736335130039145,
+    "described": 0.7732256676162564,
+    "on_test_file": 0.2282413252228471
+  },
   "rq2_n": 8830,
   "rq3_pairs": 107563,
   "rq3_reviewers": 13558,

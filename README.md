@@ -4,6 +4,12 @@ Code and results for the paper by Ayesha Kalsoom, Arooj Fatima and Isma Ul Hassa
 
 ![Study design](figures/fig1_architecture.png)
 
+## Design: Observe, Align, Challenge
+
+1. **Observe** checking through four lenses in surveys and in GitHub reviews.
+2. **Align** the two sources: same scale, more similar people, more similar measure of experience.
+3. **Challenge** the difference that remains with a positive control and four explanations that could fail.
+
 ## Questions
 
 | Lens | Question | Data |
@@ -12,10 +18,11 @@ Code and results for the paper by Ayesha Kalsoom, Arooj Fatima and Isma Ul Hassa
 | **Say** (RQ2) | How do reported checking habits change with experience? | Stack Overflow Developer Survey 2026, 8,830 professional developers |
 | **Do** (RQ3) | Do reviewers with older accounts check agent-written pull requests more closely? | GitHub (AIDev v5), 107,563 reviewer and pull request pairs |
 | **Write** (RQ4) | Do they mention tests or security more often? | GitHub (AIDev v5), 48,793 reviews with written text |
+| **Challenge** (RQ5) | Can the measure, bots, the agent's description or silent checks explain the difference? | GitHub (AIDev v5) |
 
 ## Main result
 
-Developers with more experience say more often that they inspect tests or security. In the GitHub reviews, no clear increase was visible, with account age or with three other measures of experience.
+Developers with more experience say more often that they inspect tests or security. In the GitHub reviews, no clear increase was visible, with account age or with three other measures of experience. The measure passed a positive control, and none of the four explanations was supported. Silent checks remain an open explanation, because that test is imprecise.
 
 ![All versions of the analysis](figures/fig4_robustness.png)
 
@@ -37,7 +44,7 @@ python figures.py                              # only the figures, from results/
 
 | Path | Content |
 |---|---|
-| `Checking_Differently.ipynb` | Full analysis, including the RQ4 plan and the plan for the extra checks |
+| `Checking_Differently.ipynb` | Full analysis, including the RQ4 plan and the plans for the later stages |
 | `figures.py` | Draws Figures 2 to 5 from the saved tables |
 | `results/` | All result tables |
 | `figures/` | Figures of the paper (PDF and PNG) |
@@ -47,7 +54,8 @@ python figures.py                              # only the figures, from results/
 
 - RQ1 to RQ3 are exploratory.
 - RQ4 was planned in writing before its result was seen, but the plan was not registered publicly.
-- The extra checks (other measures of experience, more similar survey groups, direct comparison) were added after the main results were known and are exploratory.
+- The checks of the Align stage (other measures of experience, more similar survey groups, direct comparison) were added after the main results were known and are exploratory.
+- The tests of the Challenge stage (RQ5) were written down before they were run, but after all other results were known. They are exploratory.
 - The plan was that two authors would label all 200 reviews of the keyword check separately. Instead, an AI model (Claude) labelled all 200, and two authors jointly labelled 50 of them. One or both authors had seen the AI labels before. The review texts are not included here; the notebook recreates them in `results/labels_blank.csv` with the same ids.
 
 ## Data sources

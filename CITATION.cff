@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite this repository."
+title: "Checking Differently: Developer Experience and the Verification of AI-Generated Code (replication package)"
+type: software
+authors:
+  - family-names: Kalsoom
+    given-names: Ayesha
+  - family-names: Fatima
+    given-names: Arooj
+  - family-names: Ul Hassan
+    given-names: Isma
+    orcid: "https://orcid.org/0000-0001-7782-1358"
+repository-code: "https://github.com/ayesha114/checking-differently"

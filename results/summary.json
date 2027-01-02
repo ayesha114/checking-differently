@@ -33,6 +33,12 @@
     "pairs_with_size_rq4": 48712,
     "test_file_changed": 0.6021308917720479
   },
+  "mention_mix": {
+    "any": 10639,
+    "tests": 10230,
+    "security": 1010,
+    "security_only": 409
+  },
   "rq2_n": 8830,
   "rq3_pairs": 107563,
   "rq3_reviewers": 13558,

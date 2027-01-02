@@ -1,0 +1,12 @@
+Characteristic,Included,Excluded
+Pairs,107563.0,17004.0
+Reviewers,13558.0,8092.0
+Repositories,8544.0,4833.0
+"Pairs per reviewer, mean",7.933544770615135,2.101334651507662
+"Pairs per reviewer, median",2.0,1.0
+"Silent approval, %",49.10796463467921,57.99811808986121
+"Changes requested, %",9.98949452878778,6.680780992707598
+"Inline comment, %",24.30110725807201,12.191249117854623
+"With written text, %",45.362252819278005,36.01505528111033
+"Mention of tests or security in written text, %",21.80435718238272,14.647289353363815
+"Characters in written text, median",125.0,74.0

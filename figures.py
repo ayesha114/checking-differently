@@ -86,18 +86,19 @@ save_figure(fig, "fig3_say_and_write")
 # Shows: ridge plot of the uncertainty around the change in attention to tests and security, for all versions of the analysis.
 # Methods:
 # 1. Survey rows: the RQ2 model in all respondents and in four other versions (another measure or a more similar group).
-# 2. GitHub rows: the RQ4 model, its five sensitivity checks, and three other measures of reviewer experience.
+# 2. GitHub rows: the RQ4 model, its five sensitivity checks, and three other measures; maintainer status is yes/no and has its own block.
 # 3. Each curve is the normal approximation to the estimate and its standard error, scaled to the same height.
 # 4. The dark area is the 95% confidence interval; the white line is the estimate.
 s, w, e = read("extra_survey"), read("rq4_sensitivity"), read("extra_github")
 S = ["All respondents", "Stack Overflow users", "Same people, by years on Stack Overflow", "Review code weekly", "Review code, use public GitHub"]
 W = ["Main result (account age)", "Pull requests from human accounts", "At most 20 pull requests each", "Every reviewer weighted equally", "Adjusted for text length", "Reviews without text included"]
-E = ["Followers", "Maintainer (compared with others)", "Earlier reviews of agent code"]
+E, M = ["Followers", "Earlier reviews of agent code"], ["Maintainers, compared with others"]
 e = e[(e.outcome0 == "mention") & (e.measure != "Account age")]
-assert len(s) == len(S) and len(w) == len(W) and list(e.measure) == ["Followers", "Maintainer", "Earlier agent reviews"]
-fig, ax = plt.subplots(figsize=(4.1, 5.3)); y = 0; grid = np.linspace(-6, 8.5, 1500); right = ax.get_yaxis_transform()
+m_, e = e[e.measure == "Maintainer"], e[e.measure != "Maintainer"]
+assert len(s) == len(S) and len(w) == len(W) and list(e.measure) == ["Followers", "Earlier agent reviews"] and len(m_) == 1
+fig, ax = plt.subplots(figsize=(4.1, 5.7)); y = 0; grid = np.linspace(-6, 8.5, 1500); right = ax.get_yaxis_transform()
 for head, color, names, t in [("Say: inspect tests or security (survey)", LENS["Say"], S, s), ("Write: mention tests or security (GitHub)", LENS["Write"], W, w),
-                              ("Write: other measures of experience (GitHub)", LENS["Write"], E, e)]:
+                              ("Write: other measures of experience (GitHub)", LENS["Write"], E, e), ("Write: difference between two groups, not per doubling", LENS["Write"], M, m_)]:
     ax.text(-.66, y + .1, head, transform=right, color=color, fontweight="bold", fontsize=9.5)
     if y == 0: ax.text(1.03, y + .1, "Change (95% CI)", transform=right, fontsize=8.5)
     for name, m in zip(names, t.itertuples()):
@@ -113,7 +114,7 @@ for head, color, names, t in [("Say: inspect tests or security (survey)", LENS["
         ax.text(1.03, y - .22, f"{num(b)} ({num(100 * m.low)} to {num(100 * m.high)})", transform=right, va="center", fontsize=8.5, fontweight="bold" if clear(m) else "normal")
     ax.plot([0, 0], [y, y - len(names) + .1], color="black", lw=.9, ls=(0, (4, 2)), zorder=99)
     y += 1.15
-ax.set(xlim=(-6, 8.5), ylim=(y - 1, -.3), yticks=[], xlabel="Change in percentage points per doubling"); ax.spines["left"].set_visible(False)
+ax.set(xlim=(-6, 8.5), ylim=(y - 1, -.3), yticks=[], xlabel="Percentage points"); ax.spines["left"].set_visible(False)
 ax.set_xticks(range(-6, 9, 2), [str(v).replace("-", "\u2212") for v in range(-6, 9, 2)])
 ax.legend(handles=[Patch(color="#555555", label="95% confidence interval"), Patch(color="#CFCFCF", label="Outside the interval")], loc="upper center", bbox_to_anchor=(.35, -.1), ncols=2)
 save_figure(fig, "fig4_robustness")
@@ -139,7 +140,7 @@ for lens, table, head in [("Report", "rq1_models", "Report: difficulties (2025 s
         ticks.append(y); names.append(LABEL[m.outcome])
     y += 1.25
 ax.axvline(0, color="black", lw=.8); ax.set_yticks(ticks, names); ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False)
-ax.set(xlim=(-9.2, 4.4), ylim=(y - .6, -.6), xlabel="Change in percentage points per doubling of experience")
+ax.set(xlim=(-9.2, 4.4), ylim=(y - .6, -.6), xlabel="Percentage points per doubling of (1 + years)")
 ax.set_xticks(range(-8, 5, 2), [str(v).replace("-", "\u2212") for v in range(-8, 5, 2)]); ax.xaxis.grid(True, color="#DDDDDD", lw=.5); ax.set_axisbelow(True)
 ax.legend(handles=[Patch(facecolor="#6E6E6E", edgecolor="black", lw=.6, label="Interval excludes zero"), Patch(facecolor="#EEEEEE", edgecolor="black", lw=.6, hatch="////", label="Interval includes zero")],
           loc="upper center", bbox_to_anchor=(.4, -.1), ncols=2)

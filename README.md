@@ -8,7 +8,7 @@ Code and results for the paper by Ayesha Kalsoom, Arooj Fatima and Isma Ul Hassa
 
 1. **Observe** checking through four lenses in surveys and in GitHub reviews.
 2. **Align** the two sources: same scale, more similar people, more similar measure of experience.
-3. **Challenge** the difference that remains with a positive control and four explanations that could fail.
+3. **Challenge** the difference that remains with positive controls and four explanations that could fail.
 
 ## Questions
 
@@ -22,7 +22,7 @@ Code and results for the paper by Ayesha Kalsoom, Arooj Fatima and Isma Ul Hassa
 
 ## Main result
 
-Developers with more experience say more often that they inspect tests or security. In the GitHub reviews, no clear increase was visible, with account age or with three other measures of experience. The measure passed a positive control, and none of the four explanations was supported. Silent checks remain an open explanation, because that test is imprecise.
+Developers with more experience say more often that they inspect tests or security. This positive association was not reproduced in the observable traces of GitHub reviews, where experience is measured by account age and other indirect measures. The keyword measure reacted strongly to comments on test files. Its reaction to requested changes was mostly due to longer texts. The tested predictions of four explanations received no clear empirical support, which does not rule them out. Silent checks in particular remain open, because that test is imprecise.
 
 ![All versions of the analysis](figures/fig4_robustness.png)
 
@@ -30,7 +30,7 @@ The surveys and GitHub cover different people, and account age is only an indire
 
 ## Run it
 
-**In Google Colab:** open [the notebook](https://colab.research.google.com/github/ayesha114/checking-differently/blob/main/Checking_Differently.ipynb) and choose Runtime > Run all. It downloads the data (about 3.0 GB in fixed versions) and recreates every table and Figures 2 to 5.
+**In Google Colab:** open [the notebook](https://colab.research.google.com/github/ayesha114/checking-differently/blob/main/Checking_Differently.ipynb) and choose Runtime > Run all. It downloads the data (about 3.2 GB in fixed versions) and recreates every table and Figures 2 to 5.
 
 **On your computer:**
 
@@ -56,6 +56,7 @@ python figures.py                              # only the figures, from results/
 - RQ4 was planned in writing before its result was seen, but the plan was not registered publicly.
 - The checks of the Align stage (other measures of experience, more similar survey groups, direct comparison) were added after the main results were known and are exploratory.
 - The tests of the Challenge stage (RQ5) were written down before they were run, but after all other results were known. They are exploratory.
+- The added checks (`results/added_*.csv`) followed a critical reading of the finished manuscript: text length, missing account age, logistic models, size of the pull request, workload, exact account dates and earlier reviews in the same repository. They are exploratory, and all of their results are included.
 - The plan was that two authors would label all 200 reviews of the keyword check separately. Instead, an AI model (Claude) labelled all 200, and two authors jointly labelled 50 of them. One or both authors had seen the AI labels before. The review texts are not included here; the notebook recreates them in `results/labels_blank.csv` with the same ids.
 
 ## Data sources

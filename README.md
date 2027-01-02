@@ -56,8 +56,8 @@ python figures.py                              # only the figures, from results/
 - RQ4 was planned in writing before its result was seen, but the plan was not registered publicly.
 - The checks of the Align stage (other measures of experience, more similar survey groups, direct comparison) were added after the main results were known and are exploratory.
 - The tests of the Challenge stage (RQ5) were written down before they were run, but after all other results were known. They are exploratory.
-- The added checks (`results/added_*.csv`) followed a critical reading of the finished manuscript: text length, missing account age, logistic models, size of the pull request, workload, exact account dates and earlier reviews in the same repository. They are exploratory, and all of their results are included.
-- The plan was that two authors would label all 200 reviews of the keyword check separately. Instead, an AI model (Claude) labelled all 200, and two authors jointly labelled 50 of them. One or both authors had seen the AI labels before. The review texts are not included here; the notebook recreates them in `results/labels_blank.csv` with the same ids.
+- The added checks (`results/added_*.csv`) followed a critical reading of the finished manuscript: text length, missing account age, logistic models, size of the pull request, workload, exact account dates, earlier reviews in the same repository, strict and broad word lists, and measurement error. They are exploratory, and all of their results are included.
+- The plan was that two authors would label all 200 reviews of the keyword check separately. Instead, an AI model (Claude) labelled all 200, and two authors jointly labelled 50 of them. One or both authors had seen the AI labels before. A later attempt at independent labelling of 200 other reviews gave no usable labels, so the keywords have not been validated by independent human labels. The review texts are not included here; the notebook recreates them in `results/labels_blank.csv` with the same ids.
 
 ## Data sources
 
